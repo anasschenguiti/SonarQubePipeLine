@@ -2,12 +2,14 @@
 
 TP DevOps (EMSI Tanger) : analyse SAST d'un projet Java volontairement vulnérable avec **SonarQube**, intégrée dans un pipeline **Jenkins**, le tout via **Docker**.
 
+Rapport : voir [RAPPORT.md](RAPPORT.md)
+
 ## Architecture
 
-- **Jenkins** (conteneur Docker) : orchestre le pipeline
-- **SonarQube** (conteneur Docker, `sonarqube:lts-community`) : analyse la qualité et la sécurité du code
-- **Maven + Git** : exécutés dans un agent Docker (`maven:3.9-eclipse-temurin-17`)
-- **Slack** : notification du résultat du build
+- **Jenkins** (Docker) : orchestre le pipeline
+- **SonarQube** (Docker, `sonarqube:lts-community`) : analyse qualité et sécurité
+- **Maven + Git** : agent Docker `maven:3.9-eclipse-temurin-17`
+- **Slack** : notification du résultat
 - Réseau Docker commun : `cicd-net`
 
 ## Pipeline
@@ -16,25 +18,17 @@ Clone → Build (Maven) → Analyse SonarQube → Notification Slack
 
 ## 1. Environnement Docker
 
-Jenkins et SonarQube tournent sur le même réseau Docker, Jenkins a accès au socket Docker.
-
 ![docker ps](captures/02-docker-ps.png)
 
 ## 2. Token SonarQube
-
-Un *Global Analysis Token* est généré dans SonarQube, puis enregistré dans Jenkins (credential `sonar-token`).
 
 ![Token Sonar](captures/01-sonar-token.png)
 
 ## 3. Dépôt GitHub
 
-Le dépôt contient `pom.xml`, `Jenkinsfile` et le code `src/main/java/com/tp/App.java`.
-
 ![Repo](captures/03-repo-github.png)
 
 ## 4. Configuration du job Jenkins
-
-Pipeline script from SCM, branche `SonarQubePipeLine-ChenguitiAnass`.
 
 ![Job SCM](captures/04-job-scm.png)
 ![Job Jenkinsfile](captures/05-job-jenkinsfile.png)
@@ -55,15 +49,15 @@ Pipeline script from SCM, branche `SonarQubePipeLine-ChenguitiAnass`.
 
 ![Slack](captures/12-slack.png)
 
-## Vulnérabilités volontaires (App.java)
+## Résumé des résultats
 
-| Vulnérabilité | Correction |
-|---------------|------------|
-| Mot de passe en dur | Variable d'environnement / secret |
-| Injection SQL | `PreparedStatement` |
-| XSS | Échapper la sortie HTML |
-| Injection de commande | Valider l'entrée, éviter `Runtime.exec` |
-| Hash faible (MD5) | SHA-256 ou bcrypt |
+| Mesure | Valeur |
+|--------|--------|
+| Bugs | 2 |
+| Vulnérabilités | 2 |
+| Security Hotspots | 3 |
+| Code Smells | 3 |
+| Quality Gate | Passed |
 
 ## Lancer le projet
 
